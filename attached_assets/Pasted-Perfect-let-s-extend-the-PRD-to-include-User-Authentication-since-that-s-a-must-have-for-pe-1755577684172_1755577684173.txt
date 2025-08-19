@@ -1,0 +1,163 @@
+Perfect 👌 — let’s extend the PRD to **include User Authentication** since that’s a must-have for personalization, progress tracking, and security.
+
+Here’s the **updated PRD with authentication included**:
+
+---
+
+# 📄 Product Requirements Document (PRD)
+
+## Salesforce Interview Prep Website
+
+### 1. Product Overview
+
+The Salesforce Interview Prep Website is an interactive platform for preparing for Salesforce interviews. It offers:
+
+* **Q\&A Repository** (categorized, difficulty-based).
+* **Coding Challenges** (Apex, LWC, SOQL, Triggers, etc.).
+* **Topic & Difficulty Selection.**
+* **User Authentication & Profiles** for personalized learning.
+* **Progress Tracking & Gamification.**
+
+---
+
+### 2. Goals & Objectives
+
+* Provide a secure and personalized experience through **user accounts**.
+* Track individual progress, bookmarks, and completed challenges.
+* Allow authenticated users to access **mock interviews, saved content, and leaderboards**.
+
+---
+
+### 3. Target Users
+
+* **Job Seekers / Professionals** – Salesforce developers, admins, architects.
+* **Hiring Managers / Recruiters** – Can use curated sets of questions.
+
+---
+
+### 4. Core Features
+
+#### A. Home / Dashboard
+
+* Personalized welcome message: *“Hi, \[User], ready for your next challenge?”*
+* Quick access buttons:
+
+  * **Practice Q\&A**
+  * **Coding Challenges**
+* Progress overview (XP points, streaks, completion stats).
+
+---
+
+#### B. **User Authentication & Profiles**
+
+* **Sign Up / Login Options**
+
+  * Email + Password
+  * Social logins (Google, LinkedIn, GitHub)
+* **Authentication Method:** JWT or OAuth 2.0
+* **Profile Features:**
+
+  * Username, avatar, role (user/admin)
+  * Saved/bookmarked questions
+  * Progress tracking (completed Q\&A, coding challenges, scores)
+  * Achievements / badges
+* **Admin Role (extended permissions):**
+
+  * Add/Edit/Delete questions and challenges
+  * Manage user access
+  * View analytics
+
+---
+
+#### C. Question & Answer Section
+
+* Filters: Difficulty (Easy/Medium/Hard), Topics (Apex, LWC, Triggers, Security, etc.).
+* “Show/Hide Answer” toggle.
+* Bookmark for later (saved in user profile).
+* Attempt tracking: correct/incorrect self-assessment.
+
+---
+
+#### D. Coding Challenges Section
+
+* Problem statement → Code editor → Submit → Output comparison.
+* Difficulty filter.
+* (Phase 1) Test-case simulation with expected results.
+* (Phase 2) Salesforce DX API integration for **real Apex execution**.
+* Store user’s past attempts in profile history.
+
+---
+
+#### E. Topics & Custom Practice
+
+* Select topic(s) → Select difficulty → Start quiz/challenge.
+* Timed mock interview mode.
+* Auto-generated mixed quizzes.
+
+---
+
+#### F. Progress & Gamification
+
+* **Points System:** Earn XP for completing Q\&A/challenges.
+* **Badges:** e.g., “Trigger Master”, “Flow Architect”.
+* **Leaderboards:** Compare progress with peers.
+* **Streaks:** Encourages daily practice.
+
+---
+
+#### G. Admin Panel
+
+* Manage Q\&A and coding content.
+* Tag questions with topics and difficulty.
+* Track user analytics (most attempted, most missed).
+
+---
+
+### 5. Non-Functional Requirements
+
+* **Security:**
+
+  * Encrypted passwords (bcrypt).
+  * Secure authentication (JWT with refresh tokens).
+  * Role-based access control.
+* **Performance:** Fast load, responsive design.
+* **Scalability:** Cloud-based infrastructure.
+* **Usability:** Intuitive navigation, mobile-first.
+
+---
+
+### 6. Tech Stack (Proposed)
+
+* **Frontend:** Next.js (React) + Tailwind CSS.
+* **Backend:** Node.js + Express (REST API).
+* **Database:** PostgreSQL (structured Q\&A & user data).
+* **Authentication:**
+
+  * JWT (for sessions)
+  * OAuth2 (Google, LinkedIn)
+* **Hosting:** AWS / Vercel.
+
+---
+
+### 7. Success Metrics
+
+* Number of registered/logged-in users.
+* Daily active users (DAU).
+* Avg. time spent per session.
+* % of users completing challenges.
+* Retention rate after 1/4/12 weeks.
+
+---
+
+### 8. Future Enhancements
+
+* Two-factor authentication (2FA).
+* Passwordless login via magic link.
+* AI mock interview mode.
+* Peer-to-peer challenge battles.
+
+---
+
+✅ With authentication, you now have **personalized learning paths, saved progress, and secure user management**.
+
+Do you want me to **create a user flow diagram** showing how authentication connects with Q\&A and coding challenges? That way, you’ll have a visual blueprint for devs.
