@@ -140,16 +140,16 @@ export default function Navigation() {
                 <div className="flex items-center space-x-3 cursor-pointer" data-testid="button-user-menu">
                   <div className="hidden md:block text-right">
                     <p className="text-sm font-medium text-gray-900" data-testid="text-user-name">
-                      {user?.firstName} {user?.lastName}
+                      {(user as any)?.firstName} {(user as any)?.lastName}
                     </p>
                     <p className="text-xs text-gray-500" data-testid="text-user-xp">
-                      {(userStats as any)?.totalXP || 0} XP
+                      {((userStats as any)?.totalXP as number) || 0} XP
                     </p>
                   </div>
                   <Avatar className="h-8 w-8">
-                    <AvatarImage src={user?.profileImageUrl} alt="Profile" />
+                    <AvatarImage src={(user as any)?.profileImageUrl} alt="Profile" />
                     <AvatarFallback className="bg-primary text-white text-xs font-medium">
-                      {getInitials(user?.firstName, user?.lastName)}
+                      {getInitials((user as any)?.firstName, (user as any)?.lastName)}
                     </AvatarFallback>
                   </Avatar>
                 </div>

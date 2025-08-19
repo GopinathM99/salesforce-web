@@ -8,124 +8,175 @@ interface CodeEditorProps {
   readOnly?: boolean;
 }
 
-export default function CodeEditor({ 
-  value, 
-  onChange, 
-  language = "apex", 
-  height = "300px", 
-  readOnly = false 
+declare global {
+  interface Window {
+    monaco: any;
+    require: any;
+  }
+}
+
+export default function CodeEditor({
+  value,
+  onChange,
+  language = "apex",
+  height = "400px",
+  readOnly = false,
 }: CodeEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
-  const monacoRef = useRef<any>(null);
+  const monacoEditorRef = useRef<any>(null);
 
   useEffect(() => {
-    // Load Monaco Editor dynamically
-    const loadMonaco = async () => {
-      if (typeof window !== "undefined" && !monacoRef.current) {
-        try {
-          // Load Monaco from CDN
-          const script = document.createElement("script");
-          script.src = "https://unpkg.com/monaco-editor@0.44.0/min/vs/loader.js";
-          script.onload = () => {
-            (window as any).require.config({ 
-              paths: { 
-                vs: 'https://unpkg.com/monaco-editor@0.44.0/min/vs' 
-              } 
-            });
-            
-            (window as any).require(['vs/editor/editor.main'], () => {
-              if (editorRef.current && !monacoRef.current) {
-                monacoRef.current = (window as any).monaco.editor.create(editorRef.current, {
-                  value: value,
-                  language: getMonacoLanguage(language),
-                  theme: 'vs-dark',
-                  automaticLayout: true,
-                  minimap: { enabled: false },
-                  scrollBeyondLastLine: false,
-                  fontSize: 14,
-                  readOnly: readOnly,
-                  wordWrap: 'on',
-                });
-
-                monacoRef.current.onDidChangeModelContent(() => {
-                  const newValue = monacoRef.current.getValue();
-                  onChange(newValue);
-                });
-              }
-            });
-          };
-          document.head.appendChild(script);
-        } catch (error) {
-          console.error("Failed to load Monaco Editor:", error);
-          // Fallback to simple textarea
-          renderFallbackEditor();
-        }
+    const initMonaco = async () => {
+      if (window.monaco) {
+        createEditor();
+        return;
       }
-    };
 
-    const renderFallbackEditor = () => {
-      if (editorRef.current && !monacoRef.current) {
-        const textarea = document.createElement("textarea");
-        textarea.value = value;
-        textarea.className = "w-full h-full bg-gray-900 text-gray-100 p-4 font-mono text-sm border-0 outline-none resize-none";
-        textarea.style.height = height;
-        textarea.readOnly = readOnly;
-        textarea.addEventListener("input", (e) => {
-          onChange((e.target as HTMLTextAreaElement).value);
+      // Load Monaco Editor from CDN
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js";
+      script.onload = () => {
+        window.require.config({
+          paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs" }
         });
-        editorRef.current.appendChild(textarea);
-        monacoRef.current = textarea; // Mark as initialized
+        
+        window.require(["vs/editor/editor.main"], () => {
+          createEditor();
+        });
+      };
+      document.head.appendChild(script);
+    };
+
+    const createEditor = () => {
+      if (editorRef.current && window.monaco) {
+        // Register Apex language if not already registered
+        if (!window.monaco.languages.getLanguages().find((lang: any) => lang.id === "apex")) {
+          window.monaco.languages.register({ id: "apex" });
+          
+          // Define syntax highlighting for Apex
+          window.monaco.languages.setMonarchTokensProvider("apex", {
+            tokenizer: {
+              root: [
+                [/[a-z_$][\w$]*/, { cases: { 
+                  '@keywords': 'keyword',
+                  '@typeKeywords': 'keyword',
+                  '@default': 'identifier' 
+                }}],
+                [/[A-Z][\w\$]*/, 'type.identifier'],
+                [/"([^"\\]|\\.)*$/, 'string.invalid'],
+                [/"/, { token: 'string.quote', bracket: '@open', next: '@string' }],
+                [/'([^'\\]|\\.)*$/, 'string.invalid'],
+                [/'/, { token: 'string.quote', bracket: '@open', next: '@string_single' }],
+                [/\d*\.\d+([eE][\-+]?\d+)?/, 'number.float'],
+                [/\d+/, 'number'],
+                [/[;,.]/, 'delimiter'],
+                [/[{}()\[\]]/, '@brackets'],
+                [/[<>]=?|[!=]=|&&|\|\||[+\-*\/]/, 'operator'],
+                [/\/\/.*$/, 'comment'],
+                [/\/\*/, 'comment', '@comment']
+              ],
+              comment: [
+                [/[^\/*]+/, 'comment'],
+                [/\/\*/, 'comment.invalid'],
+                ["\\*/", 'comment', '@pop'],
+                [/[\/*]/, 'comment']
+              ],
+              string: [
+                [/[^\\"]+/, 'string'],
+                [/\\./, 'string.escape.invalid'],
+                [/"/, { token: 'string.quote', bracket: '@close', next: '@pop' }]
+              ],
+              string_single: [
+                [/[^\\']+/, 'string'],
+                [/\\./, 'string.escape.invalid'],
+                [/'/, { token: 'string.quote', bracket: '@close', next: '@pop' }]
+              ]
+            },
+            keywords: [
+              'public', 'private', 'protected', 'static', 'final', 'abstract', 'virtual', 'override',
+              'class', 'interface', 'extends', 'implements', 'enum', 'trigger', 'webservice',
+              'for', 'while', 'do', 'if', 'else', 'switch', 'when', 'case', 'default',
+              'try', 'catch', 'finally', 'throw', 'return', 'break', 'continue',
+              'new', 'this', 'super', 'null', 'true', 'false',
+              'insert', 'update', 'delete', 'undelete', 'upsert', 'merge',
+              'select', 'from', 'where', 'order', 'by', 'group', 'having', 'limit',
+              'and', 'or', 'not', 'in', 'like', 'includes', 'excludes'
+            ],
+            typeKeywords: [
+              'String', 'Integer', 'Boolean', 'Double', 'Decimal', 'Date', 'DateTime', 'Time',
+              'List', 'Set', 'Map', 'Object', 'SObject', 'Database', 'System',
+              'void', 'int', 'long', 'float', 'double', 'boolean'
+            ]
+          });
+        }
+
+        monacoEditorRef.current = window.monaco.editor.create(editorRef.current, {
+          value: value,
+          language: language === "apex" ? "apex" : "javascript",
+          theme: "vs",
+          fontSize: 14,
+          lineNumbers: "on",
+          roundedSelection: false,
+          scrollBeyondLastLine: false,
+          readOnly: readOnly,
+          automaticLayout: true,
+          minimap: { enabled: false },
+          wordWrap: "on",
+          lineHeight: 22,
+          folding: true,
+          renderLineHighlight: "line",
+          selectionHighlight: false,
+          bracketPairColorization: { enabled: true },
+          tabSize: 2,
+          insertSpaces: true,
+        });
+
+        // Listen for content changes
+        monacoEditorRef.current.onDidChangeModelContent(() => {
+          if (monacoEditorRef.current && onChange) {
+            onChange(monacoEditorRef.current.getValue());
+          }
+        });
       }
     };
 
-    loadMonaco();
+    initMonaco();
 
     return () => {
-      if (monacoRef.current && typeof monacoRef.current.dispose === "function") {
-        monacoRef.current.dispose();
-        monacoRef.current = null;
+      if (monacoEditorRef.current) {
+        monacoEditorRef.current.dispose();
       }
     };
   }, []);
 
+  // Update editor value when prop changes
   useEffect(() => {
-    if (monacoRef.current && typeof monacoRef.current.setValue === "function") {
-      const currentValue = monacoRef.current.getValue();
-      if (currentValue !== value) {
-        monacoRef.current.setValue(value);
-      }
-    } else if (monacoRef.current && monacoRef.current.value !== undefined) {
-      // Fallback textarea
-      if (monacoRef.current.value !== value) {
-        monacoRef.current.value = value;
-      }
+    if (monacoEditorRef.current && value !== monacoEditorRef.current.getValue()) {
+      monacoEditorRef.current.setValue(value);
     }
   }, [value]);
 
-  const getMonacoLanguage = (lang: string) => {
-    switch (lang.toLowerCase()) {
-      case 'apex':
-        return 'java'; // Closest to Apex
-      case 'soql':
-        return 'sql';
-      case 'javascript':
-      case 'js':
-        return 'javascript';
-      case 'html':
-        return 'html';
-      case 'css':
-        return 'css';
-      default:
-        return 'plaintext';
-    }
-  };
-
   return (
-    <div 
-      ref={editorRef} 
-      className="border border-gray-300 rounded-lg overflow-hidden bg-gray-900"
-      style={{ height }}
-      data-testid="code-editor"
-    />
+    <div className="relative border border-gray-300 rounded-md overflow-hidden">
+      <div className="bg-gray-50 px-3 py-2 border-b border-gray-200 flex items-center justify-between">
+        <div className="flex items-center space-x-2">
+          <i className="fas fa-code text-gray-600"></i>
+          <span className="text-sm font-medium text-gray-700 capitalize">
+            {language} Editor
+          </span>
+        </div>
+        {readOnly && (
+          <span className="text-xs text-gray-500 bg-gray-200 px-2 py-1 rounded">
+            Read Only
+          </span>
+        )}
+      </div>
+      <div
+        ref={editorRef}
+        style={{ height }}
+        className="w-full"
+        data-testid="code-editor"
+      />
+    </div>
   );
 }

@@ -35,7 +35,7 @@ export default function CodingChallenge({ challenge }: CodingChallengeProps) {
 
   const submitChallengeMutation = useMutation({
     mutationFn: async () => {
-      const testCases = JSON.parse(challenge.testCases || "[]");
+      const testCases = JSON.parse((challenge as any).testCases || "[]");
       const testsPassed = Math.floor(Math.random() * testCases.length); // Simulate test results
       const isCompleted = testsPassed === testCases.length;
       

@@ -66,7 +66,7 @@ export default function Dashboard() {
     );
   }
 
-  const stats = userStats || {};
+  const stats = (userStats as any) || {};
   const user = stats.user || {};
 
   return (
@@ -99,7 +99,7 @@ export default function Dashboard() {
               <div>
                 <p className="text-gray-500 text-sm font-medium">Total XP</p>
                 <p className="text-2xl font-bold text-gray-900" data-testid="text-total-xp">
-                  {stats.totalXP || 0}
+                  {(stats as any).totalXP || 0}
                 </p>
               </div>
               <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -118,7 +118,7 @@ export default function Dashboard() {
               <div>
                 <p className="text-gray-500 text-sm font-medium">Questions Completed</p>
                 <p className="text-2xl font-bold text-gray-900" data-testid="text-questions-completed">
-                  {stats.questionsCompleted || 0}
+                  {(stats as any).questionsCompleted || 0}
                 </p>
               </div>
               <div className="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -126,8 +126,8 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="mt-4">
-              <Progress value={stats.accuracyRate || 0} className="h-2" />
-              <p className="text-sm text-gray-500 mt-1">{stats.accuracyRate || 0}% accuracy rate</p>
+              <Progress value={(stats as any).accuracyRate || 0} className="h-2" />
+              <p className="text-sm text-gray-500 mt-1">{(stats as any).accuracyRate || 0}% accuracy rate</p>
             </div>
           </CardContent>
         </Card>
@@ -138,7 +138,7 @@ export default function Dashboard() {
               <div>
                 <p className="text-gray-500 text-sm font-medium">Coding Challenges</p>
                 <p className="text-2xl font-bold text-gray-900" data-testid="text-challenges-completed">
-                  {stats.challengesCompleted || 0}
+                  {(stats as any).challengesCompleted || 0}
                 </p>
               </div>
               <div className="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
@@ -157,7 +157,7 @@ export default function Dashboard() {
               <div>
                 <p className="text-gray-500 text-sm font-medium">Study Streak</p>
                 <p className="text-2xl font-bold text-gray-900" data-testid="text-study-streak">
-                  {stats.studyStreak || 0} days
+                  {(stats as any).studyStreak || 0} days
                 </p>
               </div>
               <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
@@ -189,9 +189,9 @@ export default function Dashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              {questions && questions.length > 0 ? (
+              {questions && (questions as any).length > 0 ? (
                 <div className="space-y-4">
-                  {questions.slice(0, 2).map((question: any) => (
+                  {(questions as any).slice(0, 2).map((question: any) => (
                     <QuestionCard key={question.id} question={question} />
                   ))}
                 </div>
@@ -215,9 +215,9 @@ export default function Dashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              {challenges && challenges.length > 0 ? (
+              {challenges && (challenges as any).length > 0 ? (
                 <div className="space-y-4">
-                  {challenges.slice(0, 2).map((challenge: any) => (
+                  {(challenges as any).slice(0, 2).map((challenge: any) => (
                     <CodingChallenge key={challenge.id} challenge={challenge} />
                   ))}
                 </div>
@@ -239,9 +239,9 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {achievements && achievements.length > 0 ? (
+              {achievements && (achievements as any).length > 0 ? (
                 <div className="space-y-3">
-                  {achievements.slice(0, 3).map((achievement: any) => (
+                  {(achievements as any).slice(0, 3).map((achievement: any) => (
                     <div key={achievement.id} className="flex items-center space-x-3">
                       <div className="h-10 w-10 bg-yellow-100 rounded-full flex items-center justify-center">
                         <i className="fas fa-trophy text-yellow-600"></i>
@@ -262,7 +262,7 @@ export default function Dashboard() {
           </Card>
 
           {/* Progress Chart */}
-          <ProgressChart progressData={stats.progressByTopic || []} />
+          <ProgressChart progressData={(stats as any).progressByTopic || []} />
 
           {/* Leaderboard */}
           <Card>
@@ -273,9 +273,9 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {leaderboard && leaderboard.length > 0 ? (
+              {leaderboard && (leaderboard as any).length > 0 ? (
                 <div className="space-y-3">
-                  {leaderboard.map((user: any, index: number) => (
+                  {(leaderboard as any).map((user: any, index: number) => (
                     <div key={user.id} className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
