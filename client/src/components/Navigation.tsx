@@ -18,7 +18,7 @@ export default function Navigation() {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data: userStats } = useQuery({
+  const { data: userStats = {} } = useQuery({
     queryKey: ["/api/stats"],
     retry: false,
   });
@@ -96,7 +96,7 @@ export default function Navigation() {
                     Progress
                   </a>
                 </Link>
-                {user?.role === 'admin' && (
+                {(user as any)?.role === 'admin' && (
                   <Link href="/admin">
                     <a className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       isActive('/admin') 
@@ -143,7 +143,7 @@ export default function Navigation() {
                       {user?.firstName} {user?.lastName}
                     </p>
                     <p className="text-xs text-gray-500" data-testid="text-user-xp">
-                      {userStats?.totalXP || 0} XP
+                      {(userStats as any)?.totalXP || 0} XP
                     </p>
                   </div>
                   <Avatar className="h-8 w-8">

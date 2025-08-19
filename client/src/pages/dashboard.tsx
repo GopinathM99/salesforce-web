@@ -7,9 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import QuestionCard from "@/components/QuestionCard";
-import CodingChallenge from "@/components/CodingChallenge";
-import ProgressChart from "@/components/ProgressChart";
+import QuestionCard from "../components/QuestionCard";
+import CodingChallenge from "../components/CodingChallenge";
+import ProgressChart from "../components/ProgressChart";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -30,28 +30,28 @@ export default function Dashboard() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
-  const { data: userStats, isLoading: statsLoading } = useQuery({
+  const { data: userStats = {}, isLoading: statsLoading } = useQuery({
     queryKey: ["/api/stats"],
     retry: false,
   });
 
-  const { data: questions } = useQuery({
-    queryKey: ["/api/questions", "limit=2"],
+  const { data: questions = [] } = useQuery({
+    queryKey: ["/api/questions", { limit: "2" }],
     retry: false,
   });
 
-  const { data: challenges } = useQuery({
-    queryKey: ["/api/challenges", "limit=2"],
+  const { data: challenges = [] } = useQuery({
+    queryKey: ["/api/challenges", { limit: "2" }],
     retry: false,
   });
 
-  const { data: achievements } = useQuery({
+  const { data: achievements = [] } = useQuery({
     queryKey: ["/api/achievements"],
     retry: false,
   });
 
-  const { data: leaderboard } = useQuery({
-    queryKey: ["/api/leaderboard", "limit=3"],
+  const { data: leaderboard = [] } = useQuery({
+    queryKey: ["/api/leaderboard", { limit: "3" }],
     retry: false,
   });
 

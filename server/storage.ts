@@ -96,25 +96,23 @@ export class DatabaseStorage implements IStorage {
 
   // Question operations
   async getAllQuestions(filters?: { topic?: string; difficulty?: string; limit?: number; offset?: number }): Promise<Question[]> {
-    let query = db.select().from(questions);
+    const conditions = [];
     
     if (filters?.topic) {
-      query = query.where(eq(questions.topic, filters.topic as any));
+      conditions.push(eq(questions.topic, filters.topic as any));
     }
     
     if (filters?.difficulty) {
-      query = query.where(eq(questions.difficulty, filters.difficulty as any));
+      conditions.push(eq(questions.difficulty, filters.difficulty as any));
     }
     
-    query = query.orderBy(desc(questions.createdAt));
-    
-    if (filters?.limit) {
-      query = query.limit(filters.limit);
-    }
-    
-    if (filters?.offset) {
-      query = query.offset(filters.offset);
-    }
+    const query = db
+      .select()
+      .from(questions)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(questions.createdAt))
+      .limit(filters?.limit || 50)
+      .offset(filters?.offset || 0);
     
     return await query;
   }
@@ -140,30 +138,28 @@ export class DatabaseStorage implements IStorage {
 
   async deleteQuestion(id: string): Promise<boolean> {
     const result = await db.delete(questions).where(eq(questions.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // Coding challenge operations
   async getAllCodingChallenges(filters?: { topic?: string; difficulty?: string; limit?: number; offset?: number }): Promise<CodingChallenge[]> {
-    let query = db.select().from(codingChallenges);
+    const conditions = [];
     
     if (filters?.topic) {
-      query = query.where(eq(codingChallenges.topic, filters.topic as any));
+      conditions.push(eq(codingChallenges.topic, filters.topic as any));
     }
     
     if (filters?.difficulty) {
-      query = query.where(eq(codingChallenges.difficulty, filters.difficulty as any));
+      conditions.push(eq(codingChallenges.difficulty, filters.difficulty as any));
     }
     
-    query = query.orderBy(desc(codingChallenges.createdAt));
-    
-    if (filters?.limit) {
-      query = query.limit(filters.limit);
-    }
-    
-    if (filters?.offset) {
-      query = query.offset(filters.offset);
-    }
+    const query = db
+      .select()
+      .from(codingChallenges)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(codingChallenges.createdAt))
+      .limit(filters?.limit || 50)
+      .offset(filters?.offset || 0);
     
     return await query;
   }
@@ -189,7 +185,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCodingChallenge(id: string): Promise<boolean> {
     const result = await db.delete(codingChallenges).where(eq(codingChallenges.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // User attempt operations
@@ -224,23 +220,31 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserQuestionAttempts(userId: string, questionId?: string): Promise<UserQuestionAttempt[]> {
-    let query = db.select().from(userQuestionAttempts).where(eq(userQuestionAttempts.userId, userId));
+    const conditions = [eq(userQuestionAttempts.userId, userId)];
     
     if (questionId) {
-      query = query.where(and(eq(userQuestionAttempts.userId, userId), eq(userQuestionAttempts.questionId, questionId)));
+      conditions.push(eq(userQuestionAttempts.questionId, questionId));
     }
     
-    return await query.orderBy(desc(userQuestionAttempts.attemptedAt));
+    return await db
+      .select()
+      .from(userQuestionAttempts)
+      .where(and(...conditions))
+      .orderBy(desc(userQuestionAttempts.attemptedAt));
   }
 
   async getUserChallengeAttempts(userId: string, challengeId?: string): Promise<UserChallengeAttempt[]> {
-    let query = db.select().from(userChallengeAttempts).where(eq(userChallengeAttempts.userId, userId));
+    const conditions = [eq(userChallengeAttempts.userId, userId)];
     
     if (challengeId) {
-      query = query.where(and(eq(userChallengeAttempts.userId, userId), eq(userChallengeAttempts.challengeId, challengeId)));
+      conditions.push(eq(userChallengeAttempts.challengeId, challengeId));
     }
     
-    return await query.orderBy(desc(userChallengeAttempts.attemptedAt));
+    return await db
+      .select()
+      .from(userChallengeAttempts)
+      .where(and(...conditions))
+      .orderBy(desc(userChallengeAttempts.attemptedAt));
   }
 
   // Bookmark operations
@@ -254,18 +258,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async removeBookmark(userId: string, questionId?: string, challengeId?: string): Promise<boolean> {
-    let whereClause = eq(userBookmarks.userId, userId);
+    const conditions = [eq(userBookmarks.userId, userId)];
     
     if (questionId) {
-      whereClause = and(whereClause, eq(userBookmarks.questionId, questionId));
+      conditions.push(eq(userBookmarks.questionId, questionId));
     }
     
     if (challengeId) {
-      whereClause = and(whereClause, eq(userBookmarks.challengeId, challengeId));
+      conditions.push(eq(userBookmarks.challengeId, challengeId));
     }
     
-    const result = await db.delete(userBookmarks).where(whereClause);
-    return result.rowCount > 0;
+    const result = await db.delete(userBookmarks).where(and(...conditions));
+    return (result.rowCount || 0) > 0;
   }
 
   // Achievement operations

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import CodingChallenge from "@/components/CodingChallenge";
+import CodingChallenge from "../components/CodingChallenge";
 
 export default function CodingChallenges() {
   const { toast } = useToast();
@@ -35,11 +35,13 @@ export default function CodingChallenges() {
   const { data: challenges = [], isLoading: challengesLoading, refetch } = useQuery({
     queryKey: [
       "/api/challenges",
-      `limit=${limit}`,
-      `offset=${currentPage * limit}`,
-      selectedTopic ? `topic=${selectedTopic}` : "",
-      selectedDifficulty ? `difficulty=${selectedDifficulty}` : "",
-    ].filter(Boolean).join("&"),
+      {
+        limit: limit.toString(),
+        offset: (currentPage * limit).toString(),
+        topic: selectedTopic || "",
+        difficulty: selectedDifficulty || ""
+      }
+    ],
     retry: false,
   });
 
@@ -58,7 +60,7 @@ export default function CodingChallenges() {
   };
 
   const getAttemptStats = (challengeId: string) => {
-    const attempts = userAttempts.filter((attempt: any) => attempt.challengeId === challengeId);
+    const attempts = (userAttempts as any).filter((attempt: any) => attempt.challengeId === challengeId);
     const completedAttempts = attempts.filter((attempt: any) => attempt.isCompleted);
     return {
       totalAttempts: attempts.length,
@@ -227,10 +229,10 @@ export default function CodingChallenges() {
 
       {/* Challenges Grid */}
       <div className="space-y-6">
-        {challenges.length > 0 ? (
+        {(challenges as any).length > 0 ? (
           <>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {challenges.map((challenge: any) => {
+              {(challenges as any).map((challenge: any) => {
                 const stats = getAttemptStats(challenge.id);
                 return (
                   <div key={challenge.id} className="relative">
@@ -254,7 +256,7 @@ export default function CodingChallenges() {
             </div>
             
             {/* Load More Button */}
-            {challenges.length >= limit && (
+            {(challenges as any).length >= limit && (
               <div className="text-center">
                 <Button onClick={handleLoadMore} data-testid="button-load-more">
                   <i className="fas fa-plus mr-2"></i>Load More Challenges

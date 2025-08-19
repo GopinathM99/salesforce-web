@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import QuestionCard from "@/components/QuestionCard";
+import QuestionCard from "../components/QuestionCard";
 
 export default function QAPractice() {
   const { toast } = useToast();
@@ -35,16 +35,18 @@ export default function QAPractice() {
   const { data: questions = [], isLoading: questionsLoading, refetch } = useQuery({
     queryKey: [
       "/api/questions",
-      `limit=${limit}`,
-      `offset=${currentPage * limit}`,
-      selectedTopic ? `topic=${selectedTopic}` : "",
-      selectedDifficulty ? `difficulty=${selectedDifficulty}` : "",
-    ].filter(Boolean).join("&"),
+      { 
+        limit: limit.toString(),
+        offset: (currentPage * limit).toString(),
+        topic: selectedTopic || "",
+        difficulty: selectedDifficulty || ""
+      }
+    ],
     retry: false,
   });
 
   const { data: searchResults = [] } = useQuery({
-    queryKey: ["/api/questions/search", `q=${searchQuery}`],
+    queryKey: ["/api/questions/search", { q: searchQuery }],
     enabled: searchQuery.length > 2,
     retry: false,
   });
@@ -185,14 +187,14 @@ export default function QAPractice() {
 
       {/* Questions List */}
       <div className="space-y-6">
-        {displayQuestions.length > 0 ? (
+        {(displayQuestions as any).length > 0 ? (
           <>
-            {displayQuestions.map((question: any) => (
+            {(displayQuestions as any).map((question: any) => (
               <QuestionCard key={question.id} question={question} />
             ))}
             
             {/* Load More Button */}
-            {!searchQuery && questions.length >= limit && (
+            {!searchQuery && (questions as any).length >= limit && (
               <div className="text-center">
                 <Button onClick={handleLoadMore} data-testid="button-load-more">
                   <i className="fas fa-plus mr-2"></i>Load More Questions

@@ -4,14 +4,14 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
-import Landing from "@/pages/landing";
-import Dashboard from "@/pages/dashboard";
-import QAPractice from "@/pages/qa-practice";
-import CodingChallenges from "@/pages/coding-challenges";
-import Progress from "@/pages/progress";
-import Admin from "@/pages/admin";
-import NotFound from "@/pages/not-found";
-import Navigation from "@/components/Navigation";
+import Landing from "./pages/landing";
+import Dashboard from "./pages/dashboard";
+import QAPractice from "./pages/qa-practice";
+import CodingChallenges from "./pages/coding-challenges";
+import Progress from "./pages/progress";
+import Admin from "./pages/admin";
+import NotFound from "./pages/not-found";
+import Navigation from "./components/Navigation";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
